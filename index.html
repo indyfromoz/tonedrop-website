@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToneDrop — Your vibe. Dropped weekly.</title>
+  <meta name="description" content="AI-powered iPhone ringtones with curated aesthetic packs every Monday. Set your vibe in seconds. Coming soon to the App Store.">
+
+  <!-- OG / Social -->
+  <meta property="og:title" content="ToneDrop — Your vibe. Dropped weekly.">
+  <meta property="og:description" content="AI-powered iPhone ringtones. Aesthetic packs dropped every Monday. No computer needed.">
+  <meta property="og:image" content="https://tonedrop.app/tonedropapp.png">
+  <meta property="og:url" content="https://tonedrop.app">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@tonedropapp">
+
+  <link rel="icon" type="image/png" href="./tonedropapp.png">
+
+  <!-- Fonts: Bebas Neue (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+
+  <style>
+    /* ─── Reset ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ─── Tokens ─────────────────────────────────────── */
+    :root {
+      --bg:          #0C2220;
+      --bg-card:     rgba(255,255,255,0.035);
+      --coral:       #E8512A;
+      --coral-mid:   #F0623D;
+      --coral-glow:  rgba(232,81,42,0.22);
+      --teal:        #1ECDC9;
+      --teal-glow:   rgba(30,205,201,0.10);
+      --text:        #EDE8DF;
+      --text-dim:    rgba(237,232,223,0.50);
+      --text-muted:  rgba(237,232,223,0.28);
+      --border:      rgba(255,255,255,0.07);
+      --border-mid:  rgba(255,255,255,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-optical-sizing: auto;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Grain overlay ──────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.028;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    /* ─── EQ background bars ─────────────────────────── */
+    .eq-bg {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 55vh;
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      opacity: 0.055;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .eq-bar {
+      flex: 1;
+      background: linear-gradient(to top, var(--teal), var(--coral));
+      border-radius: 1px 1px 0 0;
+      transform-origin: bottom center;
+      animation: eqPulse linear infinite alternate;
+    }
+
+    @keyframes eqPulse {
+      from { transform: scaleY(var(--mn)); }
+      to   { transform: scaleY(var(--mx)); }
+    }
+
+    /* ─── Radial spotlight behind icon ──────────────── */
+    .spotlight {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -62%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(ellipse at center,
+        rgba(232,81,42,0.13) 0%,
+        rgba(30,205,201,0.06) 40%,
+        transparent 72%);
+      pointer-events: none;
+      z-index: 1;
+      animation: breathe 6s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%,100% { transform: translate(-50%,-62%) scale(1);   opacity: 0.8; }
+      50%      { transform: translate(-50%,-62%) scale(1.12); opacity: 1;   }
+    }
+
+    /* ─── Nav ────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-wordmark {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.45rem;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-wordmark em {
+      color: var(--coral);
+      font-style: normal;
+    }
+
+    .nav-badge {
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 0.3rem 0.85rem;
+    }
+
+    /* ─── Hero ───────────────────────────────────────── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 1.5rem 5rem;
+      z-index: 2;
+    }
+
+    /* Icon */
+    .icon-wrap {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      margin: 0 auto 2.75rem;
+      animation: float 5.5s ease-in-out infinite;
+    }
+
+    .icon-halo {
+      position: absolute;
+      inset: -32px;
+      background: radial-gradient(ellipse at center,
+        var(--coral-glow) 0%, transparent 65%);
+      border-radius: 50%;
+      animation: halo 4.5s ease-in-out infinite;
+    }
+
+    .icon-halo-teal {
+      position: absolute;
+      inset: -20px;
+      background: radial-gradient(ellipse at center,
+        var(--teal-glow) 0%, transparent 65%);
+      border-radius: 50%;
+      animation: halo 4.5s ease-in-out infinite reverse;
+    }
+
+    .icon-img {
+      width: 108px;
+      height: 108px;
+      border-radius: 24px;
+      position: relative;
+      z-index: 1;
+      box-shadow:
+        0 24px 64px rgba(0,0,0,0.55),
+        0 0 0 1px rgba(255,255,255,0.07);
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-9px); }
+    }
+
+    @keyframes halo {
+      0%,100% { opacity: 0.55; transform: scale(0.92); }
+      50%      { opacity: 1;    transform: scale(1.08); }
+    }
+
+    /* Headline */
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 1rem;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: up 0.65s ease forwards 0.15s;
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4.5rem, 15vw, 9.5rem);
+      line-height: 0.90;
+      letter-spacing: 0.025em;
+      opacity: 0;
+      transform: translateY(18px);
+      animation: up 0.75s ease forwards 0.3s;
+    }
+
+    h1 .drop {
+      color: var(--coral);
+    }
+
+    .subline {
+      margin-top: 1.75rem;
+      font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+      font-weight: 300;
+      line-height: 1.65;
+      color: var(--text-dim);
+      max-width: 400px;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: up 0.65s ease forwards 0.46s;
+    }
+
+    /* Form */
+    .form-wrap {
+      margin-top: 2.75rem;
+      width: 100%;
+      max-width: 390px;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: up 0.65s ease forwards 0.6s;
+    }
+
+    .form-pill {
+      display: flex;
+      background: rgba(255,255,255,0.055);
+      border: 1px solid var(--border-mid);
+      border-radius: 100px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-pill:focus-within {
+      border-color: rgba(232,81,42,0.45);
+      box-shadow: 0 0 0 3px rgba(232,81,42,0.10);
+    }
+
+    .email-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0.9rem 1.3rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .email-input::placeholder { color: var(--text-muted); }
+
+    .submit-btn {
+      background: var(--coral);
+      border: none;
+      border-radius: 100px;
+      margin: 4px;
+      padding: 0.68rem 1.35rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.18s, transform 0.12s;
+    }
+
+    .submit-btn:hover { background: var(--coral-mid); transform: scale(1.02); }
+    .submit-btn:active { transform: scale(0.97); }
+    .submit-btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+    .form-note {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 0.7rem;
+    }
+
+    /* Success */
+    .success {
+      display: none;
+      text-align: center;
+      color: var(--teal);
+      font-size: 0.88rem;
+      font-weight: 400;
+      padding: 0.9rem 1.25rem;
+      border: 1px solid rgba(30,205,201,0.2);
+      border-radius: 14px;
+      background: rgba(30,205,201,0.05);
+      animation: up 0.4s ease;
+    }
+
+    .success.show { display: block; }
+
+    /* App Store */
+    .store-wrap {
+      margin-top: 2.25rem;
+      opacity: 0;
+      animation: up 0.65s ease forwards 0.75s;
+    }
+
+    .store-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+    }
+
+    .store-chip svg { opacity: 0.35; }
+
+    /* ─── Features ───────────────────────────────────── */
+    .features {
+      position: relative;
+      z-index: 2;
+      padding: 0 1.5rem 6rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2.5rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      /* Thin dividers between cells */
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .feat {
+      background: var(--bg);
+      padding: 2.25rem 1.75rem;
+      transition: background 0.2s;
+    }
+
+    .feat:hover { background: var(--bg-card); }
+
+    .feat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: rgba(30,205,201,0.1);
+      border: 1px solid rgba(30,205,201,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .feat h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.25rem;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+    }
+
+    .feat p {
+      font-size: 0.83rem;
+      font-weight: 300;
+      line-height: 1.68;
+      color: var(--text-dim);
+    }
+
+    /* ─── Aesthetic strip ────────────────────────────── */
+    .aesthetics {
+      position: relative;
+      z-index: 2;
+      padding: 0 1.5rem 6rem;
+      text-align: center;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+    }
+
+    .tag {
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 0.4rem 1rem;
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--text-dim);
+      letter-spacing: 0.03em;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .tag:hover {
+      border-color: var(--coral);
+      color: var(--coral);
+    }
+
+    /* ─── Socials ────────────────────────────────────── */
+    .socials {
+      position: relative;
+      z-index: 2;
+      padding: 0 1.5rem 5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .social-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 0.75rem 1.4rem;
+      text-decoration: none;
+      color: var(--text-dim);
+      font-size: 0.92rem;
+      font-weight: 400;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+
+    .social-btn:hover {
+      border-color: var(--border-mid);
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .social-btn svg { width: 18px; height: 18px; opacity: 0.65; }
+
+    /* ─── Footer ─────────────────────────────────────── */
+    footer {
+      position: relative;
+      z-index: 2;
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .footer-copy {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── Animations ─────────────────────────────────── */
+    @keyframes up {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Responsive ─────────────────────────────────── */
+    @media (max-width: 640px) {
+      nav { padding: 1.25rem; }
+      .features-grid { grid-template-columns: 1fr; }
+      .feat { padding: 1.75rem 1.5rem; }
+      footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+
+    @media (max-width: 400px) {
+      .social-row { gap: 0.5rem; }
+      .social-btn { font-size: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated EQ background -->
+  <div class="eq-bg" id="eqBg"></div>
+
+  <!-- Nav -->
+  <nav>
+    <a href="/" class="nav-wordmark">Tone<em>Drop</em></a>
+    <span class="nav-badge">Coming Soon</span>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="spotlight"></div>
+
+    <!-- App Icon -->
+    <div class="icon-wrap">
+      <div class="icon-halo"></div>
+      <div class="icon-halo-teal"></div>
+      <img src="./tonedropapp.png" alt="ToneDrop app icon" class="icon-img">
+    </div>
+
+    <p class="eyebrow">New drop every Monday</p>
+
+    <h1>Your vibe.<br><span class="drop">Dropped</span> weekly.</h1>
+
+    <p class="subline">
+      AI-powered iPhone ringtones with aesthetic packs curated every week.
+      Set your tone in seconds — no computer, no GarageBand.
+    </p>
+
+    <!-- Email capture -->
+    <div class="form-wrap">
+      <form id="notifyForm" novalidate>
+        <div class="form-pill">
+          <input
+            type="email"
+            class="email-input"
+            id="emailInput"
+            placeholder="your@email.com"
+            autocomplete="email"
+            required
+          >
+          <button type="submit" class="submit-btn" id="submitBtn">
+            Notify me
+          </button>
+        </div>
+      </form>
+      <div class="success" id="successMsg">
+        You're on the list. First drop lands in your inbox.
+      </div>
+      <p class="form-note">No spam. One email when we launch.</p>
+    </div>
+
+    <!-- App Store chip -->
+    <div class="store-wrap">
+      <div class="store-chip">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+        </svg>
+        Coming to the App Store
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <p class="section-label">What's inside</p>
+    <div class="features-grid">
+      <div class="feat">
+        <div class="feat-icon">🗓</div>
+        <h3>Weekly Drops</h3>
+        <p>10 curated tones every Monday. Y2K, Lo-fi, Dark Academia, Minimal, Hype — your aesthetic, your ringtone.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">✦</div>
+        <h3>AI Generator</h3>
+        <p>Describe the vibe, get an original AI-generated tone. "Dark cinematic bass" or "cozy coffee shop jazz" — yours instantly.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">⚡</div>
+        <h3>Set in Seconds</h3>
+        <p>No Mac. No GarageBand. Our 3-step guide gets any tone live on your iPhone in under 60 seconds.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Aesthetic tags -->
+  <section class="aesthetics">
+    <p class="section-label">Aesthetic packs</p>
+    <div class="tag-row">
+      <span class="tag">Y2K</span>
+      <span class="tag">Lo-fi</span>
+      <span class="tag">Dark Academia</span>
+      <span class="tag">Minimal</span>
+      <span class="tag">Hype</span>
+      <span class="tag">Retro 8-bit</span>
+      <span class="tag">Nature</span>
+      <span class="tag">Cinematic</span>
+      <span class="tag">Indie</span>
+      <span class="tag">Cottagecore</span>
+    </div>
+  </section>
+
+  <!-- Socials -->
+  <section class="socials">
+    <p class="section-label">Follow the drops</p>
+    <div class="social-row">
+      <a href="https://tiktok.com/@tonedropapp" target="_blank" rel="noopener" class="social-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.27 8.27 0 004.84 1.55V6.79a4.85 4.85 0 01-1.07-.1z"/></svg>
+        TikTok
+      </a>
+      <a href="https://instagram.com/tonedropapp" target="_blank" rel="noopener" class="social-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        Instagram
+      </a>
+      <a href="https://x.com/tonedropapp" target="_blank" rel="noopener" class="social-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        X / Twitter
+      </a>
+      <a href="https://threads.net/@tonedropapp" target="_blank" rel="noopener" class="social-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.187-1.508-1.504-.237 1.689-.868 3.019-1.882 3.974-.9.848-2.119 1.314-3.617 1.385-.99.05-1.968-.143-2.744-.67-.954-.641-1.505-1.637-1.537-2.797-.069-2.396 1.851-3.942 4.657-4.084.6-.031 1.218-.037 1.843-.02-.041-.512-.126-.971-.264-1.367-.337-.975-1.071-1.577-2.147-1.789-.453-.088-.895-.088-1.348-.002-.788.148-1.407.53-1.843 1.138l-1.815-1.25c.717-1.043 1.82-1.738 3.284-2.006.626-.117 1.272-.117 1.905-.005 1.743.338 2.982 1.364 3.585 3.004.245.688.38 1.44.422 2.252.44.065.869.16 1.278.286 1.388.428 2.454 1.27 3.047 2.613.773 1.753.68 4.364-1.555 6.546-1.854 1.813-4.084 2.625-7.303 2.648z"/></svg>
+        Threads
+      </a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <span class="footer-logo">ToneDrop</span>
+    <span class="footer-copy">© 2026 ToneDrop · tonedrop.app</span>
+  </footer>
+
+  <script>
+    // ── EQ bars ──────────────────────────────────────────
+    const eqBg = document.getElementById('eqBg');
+    for (let i = 0; i < 64; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'eq-bar';
+      const mn = (0.05 + Math.random() * 0.08).toFixed(3);
+      const mx = (0.25 + Math.random() * 0.75).toFixed(3);
+      const dur = (1.0 + Math.random() * 2.8).toFixed(2);
+      const delay = (Math.random() * -4).toFixed(2);
+      bar.style.cssText = `--mn:${mn};--mx:${mx};animation-duration:${dur}s;animation-delay:${delay}s`;
+      eqBg.appendChild(bar);
+    }
+
+    // ── Email form ───────────────────────────────────────
+    const form      = document.getElementById('notifyForm');
+    const input     = document.getElementById('emailInput');
+    const btn       = document.getElementById('submitBtn');
+    const success   = document.getElementById('successMsg');
+
+    // ── Formspree setup ──────────────────────────────────
+    // 1. Go to https://formspree.io and sign up (free)
+    // 2. Click "New Form" → name it "ToneDrop Waitlist"
+    // 3. Set notification email to waitlist@tonedrop.app
+    // 4. Copy your form ID (looks like: xaybzpqr)
+    // 5. Replace YOUR_FORM_ID below
+    const FORMSPREE_ID = 'mnjgaked';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!input.value || !input.validity.valid) {
+        input.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+
+      try {
+        const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ email: input.value })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          form.style.display = 'none';
+          success.classList.add('show');
+        } else {
+          throw new Error('submission failed');
+        }
+      } catch {
+        btn.disabled = false;
+        btn.textContent = 'Try again';
+      }
+    });
+  </script>
+
+</body>
+</html>
